@@ -20,37 +20,29 @@ def login_view(request):
             email=form.cleaned_data['email']
             password=form.cleaned_data['password']
             role=form.cleaned_data['role']
-            error_message = "Erreur de nom d'utilisateur ou de mot de passe ou de rôle."
-            if role == "etudiant":
-                try:
+            error_message = "Erreur d'email, de mot de passe ou de rôle."
+            try:
+                if role == "etudiant":
                     utilisateur = Etudiant.objects.get(email=email)
                     if utilisateur.check_password(password):
                         id = utilisateur.etudiant_id
                     else :
                         raise Exception()
-                except Exception:
-                        messages.error(request, error_message)
-                        return redirect('login-page')
-            elif role == "enseignant":
-                try:
+                elif role == "enseignant":
                     utilisateur = Enseignant.objects.get(email=email)
                     if utilisateur.check_password(password):
                         id = utilisateur.enseignant_id
                     else :
                         raise Exception()
-                except Exception:
-                        messages.error(request, error_message)
-                        return redirect('login-page')
-            else:
-                try:
+                else:
                     utilisateur= Administrateur.objects.get(email=email)
                     if utilisateur.check_password(password):
                         id = utilisateur.administrateur_id
                     else :
                         raise Exception()
-                except Exception:
-                        messages.error(request, error_message)
-                        return redirect('login-page')
+            except Exception:
+                messages.error(request, error_message)
+                return redirect('login-page')
             token = secrets.token_urlsafe(50)
             date_expiration = datetime.datetime.now() + datetime.timedelta(days=settings.SESSION_DURATION)
             session = SessionUtilisateur(

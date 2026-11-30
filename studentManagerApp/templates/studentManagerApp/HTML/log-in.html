@@ -15,14 +15,14 @@
         <form method="post">
             {% csrf_token %}
             <div class = "form-group">
-                <label for="{{ form.nom.id_for_label }}">{{ form.nom.label }} :</label>
+                <label for="{{ form.email.id_for_label }}">{{ form.email.label }} :</label>
                 <div class = "input-with-icon">
-                    <i class = "fas fa-user"></i>
-                    {{ form.nom }}
+                    <i class = "fas fa-at"></i>
+                    {{ form.email }}
                 </div>
-                {% if form.nom.errors %}
+                {% if form.email.errors %}
                     <div class="error-messages">
-                        {% for error in form.nom.errors %}
+                        {% for error in form.email.errors %}
                             <p class="error">{{ error }}</p>
                         {% endfor %}
                     </div>

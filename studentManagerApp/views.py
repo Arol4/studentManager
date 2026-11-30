@@ -17,29 +17,38 @@ def login_view(request):
     if request.method =='POST':
         form=LoginForm(request.POST)
         if form.is_valid():
-            nom=form.cleaned_data['nom']
+            email=form.cleaned_data['email']
             password=form.cleaned_data['password']
             role=form.cleaned_data['role']
             error_message = "Erreur de nom d'utilisateur ou de mot de passe ou de rôle."
             if role == "etudiant":
                 try:
-                    utilisateur = Etudiant.objects.get(nom=nom,password=password)
-                    id = utilisateur.etudiant_id
-                except Etudiant.DoesNotExist:
+                    utilisateur = Etudiant.objects.get(email=email)
+                    if utilisateur.check_password(password):
+                        id = utilisateur.etudiant_id
+                    else :
+                        raise Exception()
+                except Exception:
                         messages.error(request, error_message)
                         return redirect('login-page')
             elif role == "enseignant":
                 try:
-                    utilisateur = Enseignant.objects.get(nom=nom,password=password)
-                    id = utilisateur.enseignant_id
-                except Enseignant.DoesNotExist:
+                    utilisateur = Enseignant.objects.get(email=email)
+                    if utilisateur.check_password(password):
+                        id = utilisateur.enseignant_id
+                    else :
+                        raise Exception()
+                except Exception:
                         messages.error(request, error_message)
                         return redirect('login-page')
             else:
                 try:
-                    utilisateur= Administrateur.objects.get(nom=nom,password=password)
-                    id = utilisateur.administrateur_id
-                except Administrateur.DoesNotExist:
+                    utilisateur= Administrateur.objects.get(email=email)
+                    if utilisateur.check_password(password):
+                        id = utilisateur.administrateur_id
+                    else :
+                        raise Exception()
+                except Exception:
                         messages.error(request, error_message)
                         return redirect('login-page')
             token = secrets.token_urlsafe(50)
@@ -61,7 +70,7 @@ def login_view(request):
                 httponly=True,
                 secure=True if request.is_secure() else False
             )
-            logger.info(f"Connexion réussie de l'utilisateur {nom} ({role}).")                 
+            logger.info(f"Connexion réussie de l'utilisateur {utilisateur.nom} ({role}).")                 
             return response
     elif request.role and request.utilisateur_id:
         return redirect('home-page')

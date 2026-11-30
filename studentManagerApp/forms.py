@@ -5,7 +5,7 @@ class LoginForm(forms.Form):
     ('enseignant','Enseignant'),
     ('administrateur','Administrateur'),
     ]
-    nom=forms.CharField(widget=forms.TextInput(attrs={"placeholder":"Entrez votre nom d'utilisateur"}), label="Nom d'utilisateur")
+    email=forms.EmailField(widget=forms.EmailInput(attrs={"placeholder":"Entrez votre email"}),label="Email")
     password=forms.CharField(widget=forms.PasswordInput(attrs={"placeholder":"Entrez votre mot de passe"}),label="Mot de passe")
     role=forms.ChoiceField(
         choices=roles,

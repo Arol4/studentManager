@@ -2,6 +2,7 @@ from django.db import models
 from datetime import date
 from django.utils import timezone
 from django.core.validators import MaxValueValidator, MinValueValidator
+from django.contrib.auth.hashers import make_password, check_password as django_check_password
 
 class Administrateur(models.Model):
     choix_poste = [
@@ -12,24 +13,30 @@ class Administrateur(models.Model):
     ]
     administrateur_id= models.AutoField(primary_key=True)
     nom = models.CharField(max_length=20,null=False)
+    email = models.EmailField(max_length=50, null=False, unique=True)
     prenom = models.CharField(max_length=20)
     poste = models.CharField(choices=choix_poste, default='concepteur')
-    password = models.CharField(max_length=20,null=False)
-    class Meta:
-        constraints = [
-            models.UniqueConstraint(fields=['nom','password'],name="Constraint_of_unicity_name_password_administrateur") 
-        ]
+    password = models.CharField(max_length=128,null=False)
+
+    def set_password(self, raw_password):
+        self.password = make_password(raw_password)
+
+    def check_password(self, raw_password):
+        return django_check_password(raw_password, self.password)
 
 class Enseignant(models.Model):
     enseignant_id=models.AutoField(primary_key=True)
     nom=models.CharField(max_length=20,null=False)
+    email = models.EmailField(max_length=50, null=False, unique=True)
     prenom=models.CharField(max_length=20,blank=True,null=True)
-    password = models.CharField(max_length=20,null=False)
+    password = models.CharField(max_length=128,null=False)
     sexe = models.CharField(choices=[('m','Masculin'),('f','Féminin')],default='m')
-    class Meta:
-        constraints = [
-            models.UniqueConstraint(fields=['nom','password'],name="Constraint_of_unicity_name_password_enseignant") 
-        ]
+
+    def set_password(self, raw_password):
+        self.password = make_password(raw_password)
+
+    def check_password(self, raw_password):
+        return django_check_password(raw_password, self.password)
     def __str__(self):
         sexe = 'Mr' if (self.sexe == 'm') else 'Mme'
         return f"{sexe} {self.nom}"
@@ -38,14 +45,17 @@ class Etudiant(models.Model):
     etudiant_id=models.AutoField(primary_key=True)
     matricule=models.CharField(max_length=20,unique=True,null=False)
     nom=models.CharField(max_length=30,null=False)
+    email = models.EmailField(max_length=50, null=False, unique=True)
     prenom=models.CharField(max_length=30,null=False)
     dateNaiss=models.DateField(null=False)
-    password = models.CharField(max_length=20,null=False)
+    password = models.CharField(max_length=128,null=False)
     sexe = models.CharField(choices=[('m','Masculin'),('f','Féminin')],default='m')
-    class Meta:
-        constraints = [
-            models.UniqueConstraint(fields=['nom','password'],name="Constraint_of_unicity_name_password_etudiant") 
-        ]
+
+    def set_password(self, raw_password):
+        self.password = make_password(raw_password)
+
+    def check_password(self, raw_password):
+        return django_check_password(raw_password, self.password)
     def __str__(self):
         return f"{self.matricule} - {self.nom} {self.prenom}"
 
